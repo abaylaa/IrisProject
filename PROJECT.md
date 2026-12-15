@@ -21,6 +21,12 @@ We shuffle each type with seed 42. We save 10 per type for the final test. The o
 
 Setosa has short petals. The other two types overlap in length from 4.8 to 5.1 cm in the training set.
 
+### Data check on 15 December 2026
+
+All 150 IDs are different. We checked repeats without the ID. One setosa record appears three times and one virginica record appears twice. This leaves 48 setosa, 50 versicolor and 49 virginica. No two identical sets of sizes have different labels. No set of sizes appears in both training and test data.
+
+We ran all code cells twice with fresh Python 3.12.16 sessions on the linked copy. Both runs matched the saved text outputs and gave the same charts as each other. Both chose KNN3 and got 28 of 30 right.
+
 ## Metric, baseline, and experiments
 
 Accuracy is the percent of correct answers. Higher is better. The groups are about the same size and each mistake counts the same. The baseline guesses the most common type. Center picks the nearest average flower. KNN uses a vote from the closest examples. We change only the number of neighbors from 3 to 5. SD shows how much the scores vary in percentage points.
@@ -60,9 +66,32 @@ Both missed virginica flowers got the label versicolor. Their similar sizes may 
 2. Put Iris.csv next to [Iris.ipynb](Iris.ipynb). Open it in Jupyter with Python 3.11.9 and run all cells in order. Only standard Python modules are used. The last cell writes both SVG charts.
 3. Check for 147 unique rows and 28 correct test answers. The seed is 42.
 
+### Source and file check
+
+The [College of DuPage Library](https://codlrc.org/socdata) lists the Kaggle version as CC0. We could not confirm the current Kaggle terms or download the original file directly. The [UCI source](https://archive.ics.uci.edu/dataset/53/iris) lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit goes to R. A. Fisher, Iris, UCI Machine Learning Repository, [DOI 10.24432/C56C76](https://doi.org/10.24432/C56C76). We removed repeated rows for analysis. If you share UCI data, credit the source, link the license and state your changes.
+
+Run this optional check in a Python cell before training. It compares your file with the copy used here. It ignores line endings, a UTF-8 marker and final blank lines. A False result can mean a change in numbers, formatting or row order. Check the difference before comparing scores. Row order affects the split even with the same seed.
+
+```python
+import csv, hashlib
+from pathlib import Path
+
+text = Path("Iris.csv").read_text(encoding="utf-8-sig").rstrip("\n")
+rows = list(csv.reader(text.splitlines()))
+assert rows[0] == ["Id", "SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm", "Species"]
+records = rows[1:]
+assert len(records) == 150 and len({r[0] for r in records if r}) == 150
+assert all(len(r) == 6 and all(v.strip() for v in r) for r in records)
+sizes = [tuple(map(float, r[1:5])) for r in records]
+pairs = set(zip(sizes, [r[5] for r in records]))
+assert len(set(sizes)) == len(pairs) == 147
+digest = hashlib.sha256(text.encode()).hexdigest()
+print("Same file after line cleanup:", digest == "36510cebd2b20d867956ced93753ec84ffdd6d0e389e274c211976261a4eef3d")
+```
+
 ## Sources and assistance
 
-Data links are above. ChatGPT wrote the Python code, ran the cells, made the charts and drafted the report and demo. No other notebook was copied.
+Data links are above. ChatGPT wrote the Python code, ran the cells, made the charts and drafted the report and demo. ChatGPT also checked the data and repeated the runs. No other notebook was copied.
 
 ## Defence materials
 
