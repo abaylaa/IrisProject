@@ -9,27 +9,34 @@
 
 ## Prediction task and data
 
-Can we tell three types of iris apart? A student can measure a flower and use the model to guess its type. Each row is one flower. We use the length and width of the petal and sepal in cm. The answer is called Species.
+A student can use this model to identify an iris. The three possible answers are setosa, versicolor and virginica. Each row describes one flower. The model uses four measurements in cm.
+
+- Petal length and width
+- Sepal length and width
+
+A sepal is an outer part of the flower. The column we want to predict is `Species`.
 
 ## Data preparation and split
 
-There are 150 flowers, 50 of each type. No values are missing. We remove Id because it is a row number and the file is sorted by type. Three rows repeat other rows. We keep one copy so the same sizes cannot appear in both sets. This may remove real flowers with the same sizes.
+There are 150 flowers, 50 of each type. No values are missing. We remove `Id` because it is a row number and the file is sorted by type. We found three duplicate rows. We keep one copy so the same sizes cannot appear in both sets. This may remove real flowers with the same sizes.
 
 We shuffle each type with seed 42. We save 10 of each type for the final test. That leaves 117 for training and 30 for testing. We keep the original units. A size with a wider range can affect distance more.
 
 ![Training flowers](Flowers.svg)
 
-Setosa has short petals. The other two types overlap.
+Setosa has short petals. Some versicolor and virginica flowers have similar petal sizes.
 
 ## Metric, baseline, and experiments
 
-Accuracy is the percent of right answers. Higher is better. Each mistake counts the same and the three groups are close in size.
+Accuracy tells us what percentage of flowers the model gets right. A higher score is better. We use it because the three types have similar counts and each mistake matters equally.
 
 - Baseline always picks the most common type in training.
 - Center finds the average sizes for each type and picks the closest one.
-- KNN checks the closest flowers. We try 3 and 5 votes. Weighted gives closer flowers more say.
+- KNN (k-nearest neighbors) looks at flowers with similar measurements. We change the number of neighbors from 3 to 5. Weighted uses 5 neighbors and gives closer ones a bigger vote.
 
-We split the training flowers into five groups. Each group gets one turn as a check. Each model learns from the other four groups only. We use the same groups for every model. SD shows how much scores change across groups, in percentage points.
+We use five-fold cross-validation. We divide the 117 training flowers into five groups called folds. Each model trains on four folds and predicts the fifth. We repeat this until every fold has been used once for validation. All models use the same folds.
+
+Columns 1 to 5 show accuracy (%) in each round. Mean is the average of the five scores. SD means standard deviation. It shows how much the scores vary, in percentage points. The rows marked Half use fewer training flowers for the paper experiment.
 
 | Model | 1 | 2 | 3 | 4 | 5 | Mean % | SD |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -46,7 +53,7 @@ We split the training flowers into five groups. Each group gets one turn as a ch
 
 ![Full training fold results](Scores.svg)
 
-All three KNN versions tied on full folds. We chose KNN3 by list order. It needs only three votes. Center varied more across folds. The half runs answer a separate research question.
+The three KNN models tied at 96.55% on average. The code picks KNN3 because it comes first in the list. Center had a lower average (94.05%) and its scores varied more. We used only the first five rows to choose the final model.
 
 ## Final result and limitations
 
@@ -58,7 +65,9 @@ KNN3 used all 117 training rows. It got **28 of 30 right (93.33%)** on the test 
 | Versicolor | 10 | 0 | 0% |
 | Virginica | 10 | 2 | 20% |
 
-Both missed virginica flowers got the label versicolor. Their similar sizes may explain this. One error changes a group rate by 10 points, so these rates are uncertain. Kaggle leaderboard — N/A. This is a dataset project.
+The model called two virginica flowers versicolor. These types can have similar petal sizes. Each type has only 10 test flowers, so one mistake changes its error rate by 10 percentage points. A larger test could give a different result.
+
+Kaggle leaderboard — N/A. This is a dataset project.
 
 ## Reproduction steps
 
@@ -68,9 +77,9 @@ Both missed virginica flowers got the label versicolor. Their similar sizes may 
 
 ## Sources and assistance
 
-The [Kaggle data card API](https://api.kaggle.com/v1/datasets/view/uciml/iris) lists CC0 (public domain). On 16 December 2026 we checked the Kaggle download against the [copy used in the first run](https://github.com/antrixsh/iris-data/blob/master/data/Iris.csv). The header and all 150 data rows matched in order. We ignored empty lines. The new run used the Kaggle file.
+The final run used [Iris Species on Kaggle](https://www.kaggle.com/datasets/uciml/iris). Kaggle lists it as CC0. The first run used a [public copy](https://github.com/antrixsh/iris-data/blob/master/data/Iris.csv). The column names and all 150 rows matched in the same order.
 
-Original source: [R. A. Fisher, Iris, UCI](https://doi.org/10.24432/C56C76). UCI lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated rows.
+Original dataset by [R. A. Fisher, Iris, UCI](https://doi.org/10.24432/C56C76). UCI lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated rows.
 
 ChatGPT wrote and tested the code, checked the data, made the charts and drafted this report and demo.
 
@@ -80,21 +89,26 @@ ChatGPT wrote and tested the code, checked the data, made the charts and drafted
 
 ### Demo outline
 
-1. Show the flower chart. My question is simple. Can four sizes tell us the type of flower?
-2. Show the split. I kept 30 flowers for a final check. The model did not see their answers.
-3. Show the scores. Always guessing one type gave about 34%. Three neighbors gave about 97% in validation.
-4. Show the paper experiment below. Did closer flowers help more?
-5. Show the test cell. The model got 28 right. It mixed up two types. The test was small.
+1. Open [the notebook](Iris.ipynb) and show the four measurements.
+2. Show the petal chart and explain why two types can be hard to tell apart.
+3. Explain why 30 flowers were saved for the final test.
+4. Compare the baseline (34.23%) and KNN3 (96.55%) in the five rounds.
+5. Explain Dudani's idea and show what changed with less training data.
+6. Show the two errors in the test table. Explain why 10 flowers per type is a small sample.
 
 ## Related machine learning paper (A level)
 
 S. A. Dudani (1976), [The Distance-Weighted k-Nearest-Neighbor Rule](https://doi.org/10.1109/TSMC.1976.5408784), IEEE Transactions on Systems, Man, and Cybernetics, 6(4), 325–327.
 
-Should a close neighbor have more say than a far one? Dudani studied votes based on distance. In one rule the nearest gets 1 and the farthest gets 0. A limit is that a very close example with a wrong label can have too much power. We adapt the idea using 1 divided by distance. A flower twice as close gets twice the vote. Duplicate removal prevents zero distances here.
+Dudani asked if closer neighbors should have a bigger vote. In one rule, the closest neighbor gets a weight of 1 and the farthest gets 0. One risk is that a nearby flower with the wrong label can change the answer.
 
-We expect this to help near the border between types. Compare KNN5 and Weighted. Both use the same five neighbors, sizes, distance and validation rows. Only the vote changes.
+Our version uses 1 divided by distance. For example, a flower at distance 1 gets twice the vote of a flower at distance 2. We expected this to help when two types have similar sizes.
 
-- Full folds — 96.55% for both. No gain.
-- Half the training flowers per type, rounded down — 96.59% vs 97.42%. The gain was 0.83 points, just one extra right answer in fold 3.
+We compared KNN5 and Weighted. They used the same five neighbors and the same validation flowers. Only the votes changed. We also tried less training data because the fifth neighbor may then be farther away.
 
-With fewer examples, the fifth neighbor may be far away. This is why we tested less data. The small gain fits the paper's idea in that case only. One split and one extra answer are weak evidence. We cannot say weighting always helps.
+| Training data per round | KNN5 | Weighted |
+|---|---:|---:|
+| All available training rows | 96.55% | 96.55% |
+| Half of each type, rounded down | 96.59% | 97.42% |
+
+With all training rows, the scores were equal. With less data, Weighted got one more flower right in the third round. This small gain supports the idea only in the second test. We would need more tests to know how often it helps.
