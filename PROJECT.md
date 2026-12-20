@@ -72,7 +72,7 @@ Kaggle leaderboard — N/A. This is a dataset project.
 ## Reproduction steps
 
 1. Download [Iris Species](https://www.kaggle.com/datasets/uciml/iris) and put Iris.csv next to [Iris.ipynb](Iris.ipynb).
-2. Open the notebook in Jupyter with Python 3.11.9. In a new cell at the top, run `%pip install pandas==3.1.2 scikit-learn==1.9.1 matplotlib==3.11.2`.
+2. Open the notebook in Jupyter with Python 3.11.9. Keep [requirements.txt](requirements.txt) next to the notebook. Run `%pip install -r requirements.txt` in a new cell at the top.
 3. Restart the kernel and run the project cells from top to bottom. Expect 147 flowers after removing repeats and 28 correct test answers.
 
 ## Sources and assistance
@@ -85,16 +85,7 @@ ChatGPT wrote and tested the code, checked the data, made the charts and drafted
 
 ## Defence materials
 
-[Demo outline](#demo-outline)
-
-### Demo outline
-
-1. Open [the notebook](Iris.ipynb) and show the four measurements.
-2. Show the petal chart and explain why two types can be hard to tell apart.
-3. Explain why 30 flowers were saved for the final test.
-4. Compare the baseline (34.23%) and KNN3 (96.55%) in the five rounds.
-5. Explain Dudani's idea and show what changed with less training data.
-6. Show the two errors in the test table. Explain why 10 flowers per type is a small sample.
+[Demo outline](DEFENCE.md) – six steps to show the data, compare models and explain the two mistakes.
 
 ## Related machine learning paper (A level)
 
