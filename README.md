@@ -16,10 +16,10 @@ KNN3 looks at the three most similar flowers and lets them vote. It got **28 out
 
 - [Notebook](Iris.ipynb) – code and results in seven steps
 - [Report](PROJECT.md) – model scores, errors, paper and sources
-- [Demo outline](PROJECT.md#demo-outline) – what to show during the defence
+- [Demo outline](DEFENCE.md) – what to show during the defence
 
 ## How to run it
 
-Download [Iris Species from Kaggle](https://www.kaggle.com/datasets/uciml/iris). Put `Iris.csv` in the same folder as `Iris.ipynb`. Follow the [setup steps](PROJECT.md#reproduction-steps) and run the cells in order.
+Keep [requirements.txt](requirements.txt) next to the notebook. Download [Iris Species from Kaggle](https://www.kaggle.com/datasets/uciml/iris). Put `Iris.csv` in the same folder as `Iris.ipynb`. Follow the [setup steps](PROJECT.md#reproduction-steps) and run the cells in order.
 
 [Course instructions](https://github.com/ardakshalkar/itb-3004-kaggle-final-project#project-levels) · [Sources and AI assistance](PROJECT.md#sources-and-assistance)
